@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>edgeless.social — no walls, just edges</title>
+  <meta name="description" content="edgeless.social is a social network made of fluid groups across many servers, inhabited through cryptographic identities and smart multi-server clients." />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0c10'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23f4f4f5'/%3E%3Ccircle cx='6' cy='10' r='2' fill='%234ade80'/%3E%3Ccircle cx='26' cy='9' r='2' fill='%23a78bfa'/%3E%3Ccircle cx='25' cy='25' r='2' fill='%2360a5fa'/%3E%3Ccircle cx='7' cy='24' r='2' fill='%23fbbf24'/%3E%3Cpath d='M16 16L6 10M16 16L26 9M16 16L25 25M16 16L7 24' stroke='%233f3f46' stroke-width='1'/%3E%3C/svg%3E" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: '#0b0c10',
+            panel: '#12141a',
+            edge: '#23252d',
+            lime: '#4ade80',
+            violet: '#a78bfa',
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    html { scrollbar-color: #2a2c34 #0b0c10; }
+    body { text-rendering: optimizeLegibility; }
+    ::selection { background: rgba(74, 222, 128, .25); color: #f4f4f5; }
+
+    .glow {
+      background:
+        radial-gradient(900px 500px at 75% -5%, rgba(167, 139, 250, .13), transparent 60%),
+        radial-gradient(800px 500px at 10% 10%, rgba(74, 222, 128, .10), transparent 60%),
+        radial-gradient(1000px 600px at 50% 110%, rgba(96, 165, 250, .07), transparent 60%);
+    }
+    .hairline { background-image: linear-gradient(to right, transparent, rgba(255,255,255,.09), transparent); height: 1px; }
+
+    .card {
+      border: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+      transition: border-color .25s ease, transform .25s ease;
+    }
+    .card:hover { border-color: rgba(255,255,255,.18); transform: translateY(-2px); }
+
+    .grain::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+
+    details[open] .chev { transform: rotate(180deg); }
+    .chev { transition: transform .25s ease; }
+
+    .dial { -webkit-appearance: none; appearance: none; }
+    .dial::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(to right, #4ade80 var(--fill, 12%), #26272e var(--fill, 12%)); }
+    .dial::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 999px; background: #f4f4f5; border: 5px solid #0b0c10; box-shadow: 0 0 0 1.5px #4ade80, 0 0 18px rgba(74,222,128,.35); cursor: grab; }
+    .dial::-moz-range-track { height: 6px; border-radius: 999px; background: #26272e; }
+    .dial::-moz-range-progress { height: 6px; border-radius: 999px; background: #4ade80; }
+    .dial::-moz-range-thumb { width: 12px; height: 12px; border-radius: 999px; background: #f4f4f5; border: 3px solid #0b0c10; box-shadow: 0 0 0 1.5px #4ade80; cursor: grab; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      * { animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-ink text-zinc-300 font-sans antialiased overflow-x-hidden">
+
+  <!-- ======================= NAV ======================= -->
+  <header class="fixed top-0 inset-x-0 z-50 border-b border-white/[.06] bg-ink/75 backdrop-blur-md">
+    <div class="mx-auto max-w-6xl h-14 px-5 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5 font-display font-semibold text-zinc-100 tracking-tight">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="none" stroke="#3f3f46"/>
+          <circle cx="16" cy="16" r="3" fill="#f4f4f5"/>
+          <circle cx="6" cy="10" r="2" fill="#4ade80"/><circle cx="26" cy="9" r="2" fill="#a78bfa"/>
+          <circle cx="25" cy="25" r="2" fill="#60a5fa"/><circle cx="7" cy="24" r="2" fill="#fbbf24"/>
+          <path d="M16 16L6 10M16 16L26 9M16 16L25 25M16 16L7 24" stroke="#3f3f46"/>
+        </svg>
+        edgeless<span class="text-zinc-500">.social</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-[13px] font-medium text-zinc-400">
+        <a href="#rules" class="hover:text-zinc-100 transition-colors">Group rules</a>
+        <a href="#how" class="hover:text-zinc-100 transition-colors">How it works</a>
+        <a href="#software" class="hover:text-zinc-100 transition-colors">Servers</a>
+        <a href="#clients" class="hover:text-zinc-100 transition-colors">Clients</a>
+        <a href="#dial" class="hover:text-zinc-100 transition-colors">The dial</a>
+      </nav>
+      <a href="#cta" class="text-[13px] font-semibold rounded-full bg-lime text-ink px-4 py-1.5 hover:brightness-110 transition">Join the alpha</a>
+    </div>
+  </header>
+
+  <!-- ======================= HERO ======================= -->
+  <section id="top" class="relative grain glow pt-32 pb-16 md:pt-40 md:pb-24 overflow-hidden">
+    <div class="mx-auto max-w-6xl px-5 grid lg:grid-cols-2 gap-12 items-center">
+      <div>
+        <p class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.03] px-3 py-1 font-mono text-[11px] uppercase tracking-[.18em] text-zinc-400">
+          <span class="h-1.5 w-1.5 rounded-full bg-lime animate-pulse"></span> A social network concept · alpha
+        </p>
+
+        <h1 class="mt-6 font-display text-4xl md:text-6xl font-bold tracking-tight text-zinc-100 leading-[1.04]">
+          No walls.<br />
+          Just <span class="text-lime">edges</span><span class="text-zinc-500">,</span><br />
+          drawn by <span class="text-violet">you</span>.
+        </h1>
+
+        <p class="mt-6 max-w-md text-[15px] leading-relaxed text-zinc-400">
+          edgeless.social is a network of <strong class="text-zinc-200 font-medium">fluid groups</strong> that live on
+          the servers you read from and publish to. Carry a cryptographic identity with you, inhabit many
+          groups at once, wander to other servers, meet people — and decide, group by group, how open
+          each conversation should be.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href="#how" class="rounded-full bg-lime text-ink text-sm font-semibold px-5 py-2.5 hover:brightness-110 transition">See how it works</a>
+          <a href="#clients" class="rounded-full border border-white/15 text-zinc-200 text-sm font-medium px-5 py-2.5 hover:bg-white/[.05] transition">Meet the clients</a>
+        </div>
+
+        <dl class="mt-12 grid grid-cols-3 gap-6 max-w-md">
+          <div>
+            <dt class="font-mono text-[11px] uppercase tracking-wider text-zinc-500">Identities</dt>
+            <dd class="mt-1 font-display text-xl text-zinc-100">keypairs<span class="text-zinc-600">, not accounts</span></dd>
+          </div>
+          <div>
+            <dt class="font-mono text-[11px] uppercase tracking-wider text-zinc-500">Groups</dt>
+            <dd class="mt-1 font-display text-xl text-zinc-100">fluid<span class="text-zinc-600">, per server</span></dd>
+          </div>
+          <div>
+            <dt class="font-mono text-[11px] uppercase tracking-wider text-zinc-500">Clients</dt>
+            <dd class="mt-1 font-display text-xl text-zinc-100">many<span class="text-zinc-600">, pick yours</span></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="relative">
+        <canvas id="net" class="w-full aspect-square max-w-[560px] mx-auto block" aria-label="Animated diagram of people and groups connected across servers"></canvas>
+        <div class="mt-2 flex flex-wrap justify-center gap-2 font-mono text-[11px] text-zinc-500">
+          <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-zinc-300"></span>you</span>
+          <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-lime"></span>your groups</span>
+          <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-violet"></span>other servers</span>
+          <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-sky-400"></span>people you follow</span>
+        </div>
+        <div class="absolute -bottom-4 left-2 md:left-6 card rounded-xl px-4 py-3 text-xs font-mono text-zinc-400 backdrop-blur-sm">
+          <span class="text-zinc-500">$</span> hallway --as didrik --join p2p-permaculture --also-read strfry.nostr.example
+        </div>
+      </div>
+    </div>
+
+    <div class="hairline mx-auto max-w-6xl mt-16"></div>
+  </section>
+
+  <!-- ======================= OPEN GRAPH RULES ======================= -->
+  <section id="rules" class="py-20 md:py-28">
+    <div class="mx-auto max-w-6xl px-5">
+      <div class="reveal max-w-2xl">
+        <p class="font-mono text-[11px] uppercase tracking-[.18em] text-lime">Openness is a dial, not a switch</p>
+        <h2 class="mt-3 font-display text-3xl md:text-4xl font-bold tracking-tight text-zinc-100">Group rules, chosen per group</h2>
+        <p class="mt-4 text-[15px] leading-relaxed text-zinc-400">
+          By default, groups on edgeless.social are porous: outsiders can follow along, reply, and be seen by the
+          group. But every group — and every server that hosts groups — can draw its own edge. Here are the rules
+          the network understands, from most open to most closed.
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-4 md:grid-cols-2">
+        <article class="reveal card rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-semibold text-zinc-100">Fully porous <span class="font-sans font-normal text-zinc-500 text-sm">— default</span></h3>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded-full border border-lime/40 text-lime">level 0</span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">Anyone can read posts, comments, and replies. Anyone can request to follow the group and interact. Wanderers from other servers see it in their explore feeds just like locals do.</p>
+          <p class="mt-3 text-xs font-mono text-zinc-500">rule: allow_read(all) · allow_interact(all)</p>
+        </article>
+
+        <article class="reveal card rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-semibold text-zinc-100">Outer ring only</h3>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded-full border border-violet/40 text-violet">level 1</span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">Outsiders can read top-level posts, but comments and replies stay inside the group. Lurkers get the headlines; the conversation itself belongs to members.</p>
+          <p class="mt-3 text-xs font-mono text-zinc-500">rule: allow_read(threads:members_only)</p>
+        </article>
+
+        <article class="reveal card rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-semibold text-zinc-100">Friends-of-friends</h3>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded-full border border-sky-400/40 text-sky-400">level 2</span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">Reading extends to people connected to the group through someone already inside — and, if the group chooses, one hop further (friends-of-friends-of-friends). Trust grows outward like ripples.</p>
+          <p class="mt-3 text-xs font-mono text-zinc-500">rule: allow_read(hops &lt;= 2) · optional hops &lt;= 3</p>
+        </article>
+
+        <article class="reveal card rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-semibold text-zinc-100">Closed group</h3>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded-full border border-red-400/40 text-red-400">level 3</span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">Only members read and write. The group may run its own server — or congregate around one run by someone it trusts — so the content never leaves machines it controls.</p>
+          <p class="mt-3 text-xs font-mono text-zinc-500">rule: allow_read(members) · allow_write(members) · home: self_hosted</p>
+        </article>
+      </div>
+
+      <p class="reveal mt-8 text-sm text-zinc-500 max-w-2xl">
+        One person can belong to a <span class="text-zinc-300">level 0</span> group, a <span class="text-zinc-300">level 2</span> group, and a
+        <span class="text-zinc-300">level 3</span> group at the same time — with the same identity, through the same client. Openness isn't a
+        property of the network. It's a property of every group you're in.
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================= HOW IT WORKS ======================= -->
+  <section id="how" class="py-20 md:py-28 border-t border-white/[.06] relative grain">
+    <div class="mx-auto max-w-6xl px-5">
+      <div class="reveal max-w-2xl">
+        <p class="font-mono text-[11px] uppercase tracking-[.18em] text-violet">Three pillars</p>
+        <h2 class="mt-3 font-display text-3xl md:text-4xl font-bold tracking-tight text-zinc-100">How edgeless works</h2>
+        <p class="mt-4 text-[15px] leading-relaxed text-zinc-400">
+          No single server owns you or your social graph. The concept only works because identities, servers,
+          and clients each carry a piece of the puzzle.
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-4 md:grid-cols-3">
+        <article class="reveal card rounded-2xl p-6">
+          <span class="text-2xl" aria-hidden="true">🔑</span>
+          <h3 class="mt-4 font-display font-semibold text-lg text-zinc-100">Cryptographic identities</h3>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">You are a keypair, not a row in a database. Your identity exists outside the realm of any server, so you can inhabit and publish to many of them at once — and leave one without leaving yourself behind.</p>
+        </article>
+        <article class="reveal card rounded-2xl p-6">
+          <span class="text-2xl" aria-hidden="true">🛰️</span>
+          <h3 class="mt-4 font-display font-semibold text-lg text-zinc-100">Fluid, server-shaped groups</h3>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">Groups are defined by where they read from and write to. Join two servers and you inhabit two overlapping publics. Groups merge, split, and drift as their members and servers change.</p>
+        </article>
+        <article class="reveal card rounded-2xl p-6">
+          <span class="text-2xl" aria-hidden="true">🧠</span>
+          <h3 class="mt-4 font-display font-semibold text-lg text-zinc-100">Smart multi-server clients</h3>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">Clients talk to many servers in different ways at the same time — merging timelines, resolving follow graphs, and honoring each group's openness rules. The protocol is boring; the client is clever.</p>
+        </article>
+      </div>
+
+      <!-- Interactive diagram -->
+      <div class="reveal card rounded-3xl p-6 md:p-10 mt-12">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="font-display font-semibold text-zinc-100">One identity, many worlds</h3>
+          <p class="font-mono text-[11px] text-zinc-500">hover the nodes</p>
+        </div>
+        <p class="mt-2 max-w-xl text-sm text-zinc-400">A wanderer with one keypair: posting to two home groups, reading three more servers, and following people scattered across all of them.</p>
+
+        <svg id="diagram" viewBox="0 0 760 320" class="mt-6 w-full" role="img" aria-label="Diagram of a user identity connected to servers and groups">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#4ade80"/>
+            </marker>
+          </defs>
+          <g class="dl"></g>
+          <g class="dn"></g>
+        </svg>
+
+        <div class="mt-4 grid gap-3 sm:grid-cols-3 text-xs">
+          <div class="rounded-lg border border-white/[.08] bg-white/[.02] px-3 py-2">
+            <span class="font-mono text-lime">publish →</span>
+            <p class="mt-1 text-zinc-400">Writes are signed by your keypair and pushed to every server your groups live on.</p>
+          </div>
+          <div class="rounded-lg border border-white/[.08] bg-white/[.02] px-3 py-2">
+            <span class="font-mono text-sky-400">← read</span>
+            <p class="mt-1 text-zinc-400">Reads fan out in parallel; your client stitches the results into one coherent feed.</p>
+          </div>
+          <div class="rounded-lg border border-white/[.08] bg-white/[.02] px-3 py-2">
+            <span class="font-mono text-violet">~ follow</span>
+            <p class="mt-1 text-zinc-400">Follows are properties of you, not of any server — they survive migration.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= SERVER SOFTWARE ======================= -->
+  <section id="software" class="py-20 md:py-28 border-t border-white/[.06]">
+    <div class="mx-auto max-w-6xl px-5">
+      <div class="reveal max-w-2xl">
+        <p class="font-mono text-[11px] uppercase tracking-[.18em] text-lime">Server software</p>
+        <h2 class="mt-3 font-display text-3xl md:text-4xl font-bold tracking-tight text-zinc-100">Pick your relay</h2>
+        <p class="mt-4 text-[15px] leading-relaxed text-zinc-400">
+          Servers are interchangeable infrastructure — relays that store and forward signed events. Different
+          implementations for different temperaments.
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-4 md:grid-cols-3">
+        <article class="reveal card rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl font-semibold text-zinc-100">pyramid</h3>
+            <span class="font-mono text-[11px] text-zinc-500">impl A</span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">Layered, opinionated server with built-in group semantics. Enforces openness rules at the edge — porous by default, closed when asked. A good first home for a group.</p>
+          <ul class="mt-4 space-y-1.5 text-xs font-mono text-zinc-500">
+            <li><span class="text-lime">→</span> group rule engine built in</li>
+            <li><span class="text-lime">→</span> friend-hop resolution native</li>
+            <li><span class="text-lime">→</span> batteries included</li>
+          </ul>
+        </article>
+
+        <article class="reveal card rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl font-semibold text-zinc-100">zooid</h3>
+            <span class="font-mono text-[11px] text-zinc-500">impl B</span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">Minimal, swarm-like relay. Runs on a laptop, a phone, a potato. Zooids coordinate to host groups collectively — perfect for closed groups that don't want a single point of trust.</p>
+          <ul class="mt-4 space-y-1.5 text-xs font-mono text-zinc-500">
+            <li><span class="text-violet">→</span> tiny footprint, zero config</li>
+            <li><span class="text-violet">→</span> self-hostable anywhere</li>
+            <li><span class="text-violet">→</span> great for level-3 groups</li>
+          </ul>
+        </article>
+
+        <article class="reveal card rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl font-semibold text-zinc-100">strfry + plugins</h3>
+            <span class="font-mono text-[11px] text-zinc-500">impl C</span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">A fast relay core with a plugin pipeline for filtering, shaping, and gating events. Maximal throughput, maximal flexibility — bring your own edge policy as a plugin.</p>
+          <ul class="mt-4 space-y-1.5 text-xs font-mono text-zinc-500">
+            <li><span class="text-sky-400">→</span> high-performance core</li>
+            <li><span class="text-sky-400">→</span> policy = plugins</li>
+            <li><span class="text-sky-400">→</span> bridges to other worlds</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= CLIENTS ======================= -->
+  <section id="clients" class="py-20 md:py-28 border-t border-white/[.06] relative grain">
+    <div class="mx-auto max-w-6xl px-5">
+      <div class="reveal max-w-2xl">
+        <p class="font-mono text-[11px] uppercase tracking-[.18em] text-violet">Clients</p>
+        <h2 class="mt-3 font-display text-3xl md:text-4xl font-bold tracking-tight text-zinc-100">Wear the client that fits</h2>
+        <p class="mt-4 text-[15px] leading-relaxed text-zinc-400">
+          Clients are the smart half of the network: they speak to many servers, in different ways, at the same
+          time. You don't need a tailored client for every group — but tailored ones make each group feel like home.
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-4 md:grid-cols-3">
+        <article class="reveal card rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl font-semibold text-zinc-100">hallway</h3>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded-full border border-lime/40 text-lime">daily driver</span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">A general-purpose client for inhabiting several groups at once. Unified inbox, group switching, wander mode for exploring foreign servers, and per-group privacy indicators built into every thread.</p>
+          <ul class="mt-4 space-y-1.5 text-xs font-mono text-zinc-500">
+            <li><span class="text-lime">→</span> multi-group composer</li>
+            <li><span class="text-lime">→</span> wander / explore mode</li>
+            <li><span class="text-lime">→</span> cross-server follow graph</li>
+          </ul>
+        </article>
+
+        <article class="reveal card rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl font-semibold text-zinc-100">jumble</h3>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded-full border border-violet/40 text-violet">for tinkerers</span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">A raw, hackable client that shows the machinery: relays, subscriptions, event flows, rule evaluation. Jumble is how you test a new server, debug a group policy, or fall down the rabbit hole.</p>
+          <ul class="mt-4 space-y-1.5 text-xs font-mono text-zinc-500">
+            <li><span class="text-violet">→</span> live relay inspector</li>
+            <li><span class="text-violet">→</span> plugin-friendly</li>
+            <li><span class="text-violet">→</span> scriptable everything</li>
+          </ul>
+        </article>
+
+        <article class="reveal card rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl font-semibold text-zinc-100">verdana</h3>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded-full border border-sky-400/40 text-sky-400">for readers</span>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">A calm, typography-first reading client. Verdana follows people across servers and assembles a longform reading experience — quiet, slow, and respectful of each group's edges.</p>
+          <ul class="mt-4 space-y-1.5 text-xs font-mono text-zinc-500">
+            <li><span class="text-sky-400">→</span> people-centric feeds</li>
+            <li><span class="text-sky-400">→</span> longform layout</li>
+            <li><span class="text-sky-400">→</span> edge-aware by design</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= THE DIAL ======================= -->
+  <section id="dial" class="py-20 md:py-28 border-t border-white/[.06]">
+    <div class="mx-auto max-w-6xl px-5 grid lg:grid-cols-2 gap-12 items-center">
+      <div class="reveal">
+        <p class="font-mono text-[11px] uppercase tracking-[.18em] text-sky-400">Try it</p>
+        <h2 class="mt-3 font-display text-3xl md:text-4xl font-bold tracking-tight text-zinc-100">Drag the openness dial</h2>
+        <p class="mt-4 max-w-md text-[15px] leading-relaxed text-zinc-400">
+          Every group sits somewhere on this spectrum. Move the slider to see what a group's edge looks like
+          from the inside — and from the outside.
+        </p>
+
+        <div class="mt-10">
+          <div class="flex justify-between font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+            <span>porous</span><span>hops</span><span>sealed</span>
+          </div>
+          <input id="openness" class="dial mt-3 w-full" type="range" min="0" max="3" step="1" value="0" aria-label="Group openness level" />
+        </div>
+      </div>
+
+      <div id="dial-card" class="reveal card rounded-3xl p-7 transition-colors duration-300">
+        <div class="flex items-center justify-between">
+          <h3 id="dial-title" class="font-display text-xl font-semibold text-zinc-100">Fully porous</h3>
+          <span id="dial-level" class="font-mono text-[11px] px-2 py-0.5 rounded-full border border-lime/40 text-lime">level 0</span>
+        </div>
+        <p id="dial-desc" class="mt-3 text-sm leading-relaxed text-zinc-400"></p>
+        <ul class="mt-5 space-y-2 text-sm">
+          <li class="flex gap-2.5"><span id="d1" class="font-mono text-zinc-500">read&nbsp;&nbsp;</span><span id="v1" class="text-zinc-300"></span></li>
+          <li class="flex gap-2.5"><span id="d2" class="font-mono text-zinc-500">reply&nbsp;</span><span id="v2" class="text-zinc-300"></span></li>
+          <li class="flex gap-2.5"><span id="d3" class="font-mono text-zinc-500">join&nbsp;</span><span id="v3" class="text-zinc-300"></span></li>
+        </ul>
+        <p id="dial-feel" class="mt-5 border-t border-white/[.07] pt-4 text-xs font-mono text-zinc-500"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= FAQ ======================= -->
+  <section id="faq" class="py-20 md:py-28 border-t border-white/[.06]">
+    <div class="mx-auto max-w-3xl px-5">
+      <h2 class="reveal font-display text-3xl md:text-4xl font-bold tracking-tight text-zinc-100">Questions people ask in the hallway</h2>
+
+      <div class="mt-10 divide-y divide-white/[.07] border-y border-white/[.07]">
+        <details class="reveal group py-5">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-zinc-100 font-medium">
+            Is this federation, like ActivityPub?
+            <svg class="chev h-4 w-4 shrink-0 text-zinc-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-zinc-400">Not quite. Servers don't talk to each other on your behalf — your client does, talking to many servers in parallel. Your identity, your follows, and your group memberships are yours, not per-server records. Servers are storage and policy, not landlords.</p>
+        </details>
+        <details class="reveal group py-5">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-zinc-100 font-medium">
+            If my identity is a keypair, what happens when I lose it?
+            <svg class="chev h-4 w-4 shrink-0 text-zinc-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-zinc-400">The same thing that happens with any cryptographic identity: you plan for it. The protocol supports rotating keys and announcing successors, and many people will delegate recovery to a server or a group they trust. Losing a key is losing a key — the design goal is losing a server never is.</p>
+        </details>
+        <details class="reveal group py-5">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-zinc-100 font-medium">
+            Can a closed group actually stay closed?
+            <svg class="chev h-4 w-4 shrink-0 text-zinc-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-zinc-400">A truly closed group needs more than a rule — it needs a home. That's why groups can run or congregate around their own server (or several): encrypt to members only, replicate only among trusted relays, and no outsider relay ever sees a cleartext reply. Hop-limited rules are softer: they leak a little, on purpose.</p>
+        </details>
+        <details class="reveal group py-5">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-zinc-100 font-medium">
+            Why so many client implementations?
+            <svg class="chev h-4 w-4 shrink-0 text-zinc-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-zinc-400">Because the intelligence is supposed to live in clients, there should be many of them competing and cooperating. <span class="text-zinc-200">hallway</span> for daily life, <span class="text-zinc-200">jumble</span> for tinkering, <span class="text-zinc-200">verdana</span> for reading. Your groups work with all of them; a tailored client is a bonus, never a requirement.</p>
+        </details>
+        <details class="reveal group py-5">
+          <summary class="flex cursor-pointer items-center justify-between gap-4 text-zinc-100 font-medium">
+            What does "edgeless" mean, then?
+            <svg class="chev h-4 w-4 shrink-0 text-zinc-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-zinc-400">The network itself has no edge — no center, no boundary, no one on the outside looking in by default. Edges exist only where people choose to draw them, one group at a time. Hence: no walls, just edges.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= CTA + FOOTER ======================= -->
+  <section id="cta" class="relative grain border-t border-white/[.06] py-24">
+    <div class="mx-auto max-w-3xl px-5 text-center">
+      <h2 class="reveal font-display text-3xl md:text-5xl font-bold tracking-tight text-zinc-100">
+        Bring your people.<br /><span class="text-lime">Or find some new ones.</span>
+      </h2>
+      <p class="reveal mt-5 text-zinc-400 max-w-xl mx-auto">
+        The alpha is open. Come inhabit a group, run a relay, or build the client you wish existed.
+      </p>
+      <form id="alpha-form" class="reveal mt-8 mx-auto flex max-w-md gap-2">
+        <label for="email" class="sr-only">Email</label>
+        <input id="email" type="email" required placeholder="you@anywhere.example"
+               class="w-full rounded-full border border-white/15 bg-white/[.04] px-5 py-3 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-lime/60 transition" />
+        <button type="submit" class="rounded-full bg-lime px-5 py-3 text-sm font-semibold text-ink whitespace-nowrap hover:brightness-110 transition">Get an invite</button>
+      </form>
+      <p id="form-note" class="mt-3 text-xs font-mono text-zinc-500" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <footer class="border-t border-white/[.06] py-10">
+    <div class="mx-auto max-w-6xl px-5 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-2.5 font-display font-semibold text-zinc-300">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="7" stroke="#3f3f46"/>
+          <circle cx="16" cy="16" r="3" fill="#f4f4f5"/>
+          <path d="M16 16L6 10M16 16L26 9M16 16L25 25M16 16L7 24" stroke="#3f3f46"/>
+        </svg>
+        edgeless<span class="text-zinc-600">.social</span>
+      </div>
+      <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13px] text-zinc-500">
+        <a href="#rules" class="hover:text-zinc-200 transition-colors">Group rules</a>
+        <a href="#software" class="hover:text-zinc-200 transition-colors">Servers</a>
+        <a href="#clients" class="hover:text-zinc-200 transition-colors">Clients</a>
+        <a href="#faq" class="hover:text-zinc-200 transition-colors">FAQ</a>
+        <a href="#" class="hover:text-zinc-200 transition-colors">GitHub</a>
+        <a href="#" class="hover:text-zinc-200 transition-colors">Protocol spec</a>
+      </nav>
+      <p class="font-mono text-[11px] text-zinc-600">no walls, just edges · © 2026</p>
+    </div>
+  </footer>
+
+  <script>
+    // ---------- Scroll reveal ----------
+    const revealObs = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); }
+      }
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => revealObs.observe(el));
+
+    // ---------- Hero network animation ----------
+    (() => {
+      const canvas = document.getElementById('net');
+      const ctx = canvas.getContext('2d');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let W = 0, H = 0, nodes = [], raf = null, t = 0;
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = rect.width; H = rect.height;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function build() {
+        nodes = [];
+        const cx = W / 2, cy = H / 2;
+        nodes.push({ x: cx, y: cy, r: 7, c: '#f4f4f5', core: true, phase: 0 });
+        const palette = ['#4ade80', '#4ade80', '#4ade80', '#a78bfa', '#a78bfa', '#60a5fa', '#60a5fa', '#fbbf24', '#a1a1aa'];
+        const N = 24;
+        for (let i = 0; i < N; i++) {
+          const ang = (i / N) * Math.PI * 2 + Math.random() * 0.4;
+          const rr = (0.22 + Math.random() * 0.28) * Math.min(W, H);
+          nodes.push({
+            bx: cx + Math.cos(ang) * rr,
+            by: cy + Math.sin(ang) * rr,
+            r: 2 + Math.random() * 2.5,
+            c: palette[i % palette.length],
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.3 + Math.random() * 0.7,
+            amp: 5 + Math.random() * 9,
+          });
+        }
+      }
+
+      function pos(n, time) {
+        if (n.core) return [n.x, n.y];
+        return [
+          n.bx + Math.cos(time * n.speed + n.phase) * n.amp,
+          n.by + Math.sin(time * n.speed * 0.8 + n.phase * 1.3) * n.amp,
+        ];
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        const [ux, uy] = pos(nodes[0], t);
+
+        // links to core (you -> groups)
+        for (let i = 1; i < nodes.length; i++) {
+          const [x, y] = pos(nodes[i], t);
+          const near = Math.hypot(x - ux, y - uy);
+          const isOwn = nodes[i].c === '#4ade80';
+          const alpha = isOwn ? 0.5 : 0.14;
+          const pulse = isOwn ? 0.5 + 0.5 * Math.sin(t * 1.4 + i) : 0.5;
+          ctx.strokeStyle = hexA(nodes[i].c, alpha * (0.6 + 0.4 * pulse) * (near < W * 0.45 ? 1 : 0.55));
+          ctx.lineWidth = isOwn ? 1.2 : 0.7;
+          ctx.beginPath(); ctx.moveTo(ux, uy); ctx.lineTo(x, y); ctx.stroke();
+        }
+
+        // occasional outer-ring chatter
+        for (let i = 1; i < nodes.length; i++) {
+          const j = 1 + ((i * 7) % (nodes.length - 1));
+          if (j === i) continue;
+          const [x1, y1] = pos(nodes[i], t);
+          const [x2, y2] = pos(nodes[j], t);
+          const vis = 0.5 + 0.5 * Math.sin(t * 0.9 + i * 2.1);
+          ctx.strokeStyle = hexA('#a1a1aa', 0.12 * vis);
+          ctx.lineWidth = 0.6;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        }
+
+        // nodes
+        for (const n of nodes) {
+          const [x, y] = pos(n, t);
+          if (n.core) {
+            const glow = ctx.createRadialGradient(x, y, 0, x, y, 42);
+            glow.addColorStop(0, 'rgba(244,244,245,0.20)');
+            glow.addColorStop(1, 'rgba(244,244,245,0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.arc(x, y, 42, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = n.c;
+          ctx.beginPath(); ctx.arc(x, y, n.r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      function hexA(hex, a) {
+        const n = parseInt(hex.slice(1), 16);
+        return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+      }
+
+      function loop() {
+        t += 0.016;
+        draw();
+        raf = requestAnimationFrame(loop);
+      }
+
+      resize(); build(); draw();
+      window.addEventListener('resize', () => { resize(); build(); draw(); });
+      if (!reduceMotion) raf = requestAnimationFrame(loop);
+    })();
+
+    // ---------- How-it-works diagram ----------
+    (() => {
+      const svg = document.getElementById('diagram');
+      if (!svg) return;
+      const NS = 'http://www.w3.org/2000/svg';
+
+      const nodes = [
+        { id: 'you', label: 'you', sub: 'didrik.key', x: 60, y: 160, color: '#f4f4f5', r: 26 },
+        { id: 'g1', label: 'p2p-permaculture', sub: 'pyramid.green', x: 300, y: 70, color: '#4ade80', r: 22 },
+        { id: 'g2', label: 'midnight-radio', sub: 'zooid.collective', x: 300, y: 250, color: '#4ade80', r: 22 },
+        { id: 's1', label: 'explore', sub: 'strfry.nostr.example', x: 560, y: 55, color: '#a78bfa', r: 20 },
+        { id: 's2', label: 'photo-walks', sub: 'zooid.walks', x: 580, y: 160, color: '#a78bfa', r: 20 },
+        { id: 's3', label: 'neighbors+', sub: 'pyramid.hood', x: 540, y: 265, color: '#a78bfa', r: 20 },
+      ];
+      const edges = [
+        { a: 'you', b: 'g1', kind: 'pub' },
+        { a: 'you', b: 'g2', kind: 'pub' },
+        { a: 'you', b: 's1', kind: 'follow' },
+        { a: 'you', b: 's2', kind: 'follow' },
+        { a: 'you', b: 's3', kind: 'read' },
+      ];
+
+      const gEdges = svg.querySelector('.dl');
+      const gNodes = svg.querySelector('.dn');
+
+      const styles = {
+        pub:    { stroke: '#4ade80', dash: 'none', marker: 'url(#arrow)', label: 'publish' },
+        follow: { stroke: '#a78bfa', dash: '2 6',   marker: 'none',      label: 'follow' },
+        read:   { stroke: '#60a5fa', dash: '2 6',   marker: 'none',      label: 'read' },
+      };
+
+      const tip = document.createElementNS(NS, 'text');
+      tip.setAttribute('x', '380'); tip.setAttribute('y', '308');
+      tip.setAttribute('text-anchor', 'middle');
+      tip.setAttribute('fill', '#71717a');
+      tip.setAttribute('font-size', '12');
+      tip.setAttribute('font-family', '"JetBrains Mono", monospace');
+      tip.textContent = ' ';
+      gEdges.appendChild(tip);
+
+      for (const e of edges) {
+        const na = nodes.find(n => n.id === e.a);
+        const nb = nodes.find(n => n.id === e.b);
+        const st = styles[e.kind];
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('x1', na.x + na.r); line.setAttribute('y1', na.y);
+        line.setAttribute('x2', nb.x - nb.r); line.setAttribute('y2', nb.y);
+        line.setAttribute('stroke', st.stroke);
+        line.setAttribute('stroke-width', '1.6');
+        if (st.dash !== 'none') line.setAttribute('stroke-dasharray', st.dash);
+        if (st.marker !== 'none') line.setAttribute('marker-end', st.marker);
+        line.setAttribute('opacity', '0.75');
+        gEdges.appendChild(line);
+
+        [na, nb].forEach((n) => {
+          n.el = n.el || makeNode(n);
+          n.el.addEventListener('mouseenter', () => {
+            tip.textContent = n.sub;
+            tip.setAttribute('fill', n.color === '#f4f4f5' ? '#a1a1aa' : n.color);
+          });
+        });
+        line.addEventListener('mouseenter', () => { tip.textContent = st.label; tip.setAttribute('fill', st.stroke); });
+      }
+
+      function makeNode(n) {
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('style', 'cursor: default;');
+        const c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', n.x); c.setAttribute('cy', n.y); c.setAttribute('r', n.r);
+        c.setAttribute('fill', 'rgba(255,255,255,0.03)');
+        c.setAttribute('stroke', n.color); c.setAttribute('stroke-width', '1.5');
+        g.appendChild(c);
+        const t1 = document.createElementNS(NS, 'text');
+        t1.setAttribute('x', n.x); t1.setAttribute('y', n.y - 2);
+        t1.setAttribute('text-anchor', 'middle');
+        t1.setAttribute('fill', '#f4f4f5');
+        t1.setAttribute('font-size', '12.5');
+        t1.setAttribute('font-weight', '600');
+        t1.setAttribute('font-family', '"Space Grotesk", sans-serif');
+        t1.textContent = n.label;
+        g.appendChild(t1);
+        const t2 = document.createElementNS(NS, 'text');
+        t2.setAttribute('x', n.x); t2.setAttribute('y', n.y + 13);
+        t2.setAttribute('text-anchor', 'middle');
+        t2.setAttribute('fill', '#71717a');
+        t2.setAttribute('font-size', '10');
+        t2.setAttribute('font-family', '"JetBrains Mono", monospace');
+        t2.textContent = n.sub;
+        g.appendChild(t2);
+        gNodes.appendChild(g);
+        return g;
+      }
+    })();
+
+    // ---------- Openness dial ----------
+    (() => {
+      const slider = document.getElementById('openness');
+      const card = document.getElementById('dial-card');
+      const title = document.getElementById('dial-title');
+      const level = document.getElementById('dial-level');
+      const desc = document.getElementById('dial-desc');
+      const v1 = document.getElementById('v1'), v2 = document.getElementById('v2'), v3 = document.getElementById('v3');
+      const feel = document.getElementById('dial-feel');
+
+      const LEVELS = [
+        {
+          name: 'Fully porous', accent: '#4ade80',
+          desc: 'The open-graph default. The group is a public square that anyone on any server can wander into.',
+          reads: 'everyone, on every server', replies: 'everyone', joins: 'open — follow and you\'re in',
+          feel: 'strangers wander through daily · threads are part of the open graph',
+        },
+        {
+          name: 'Outer ring only', accent: '#a78bfa',
+          desc: 'Outsiders can read top-level posts, but comments and replies stay inside the group.',
+          reads: 'everyone (posts only)', replies: 'members only', joins: 'open — read along, talk inside',
+          feel: 'lurkers get headlines · conversation stays in the room',
+        },
+        {
+          name: 'Friends-of-friends', accent: '#60a5fa',
+          desc: 'Reading extends to people connected through members — one or two hops out, like ripples of trust.',
+          reads: 'members + friends (+friends-of-friends)', replies: 'members + friends', joins: 'vouched for by someone inside',
+          feel: 'grows outward like ripples · semi-closed by social distance',
+        },
+        {
+          name: 'Closed group', accent: '#f87171',
+          desc: 'Members only. The group runs or congregates around its own server(s) so the content never leaves machines it controls.',
+          reads: 'members only', replies: 'members only', joins: 'invitation or membership vote',
+          feel: 'sealed · often self-hosted or on a trusted collective relay',
+        },
+      ];
+
+      function render() {
+        const i = Number(slider.value);
+        const L = LEVELS[i];
+        card.style.borderColor = L.accent + '66';
+        title.textContent = L.name;
+        level.textContent = 'level ' + i;
+        level.style.borderColor = L.accent + '66';
+        level.style.color = L.accent;
+        desc.textContent = L.desc;
+        v1.textContent = L.reads;
+        v2.textContent = L.replies;
+        v3.textContent = L.joins;
+        feel.textContent = L.feel;
+        const pct = (i / (LEVELS.length - 1)) * 100;
+        slider.style.setProperty('--fill', pct + '%');
+      }
+      slider.addEventListener('input', render);
+      render();
+    })();
+
+    // ---------- Alpha form ----------
+    (() => {
+      const form = document.getElementById('alpha-form');
+      const note = document.getElementById('form-note');
+      form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const email = document.getElementById('email').value.trim();
+        if (!email) return;
+        note.textContent = '> request logged for ' + email + ' — expect a signed hello soon.';
+        form.reset();
+      });
+    })();
+  </script>
+</body>
+</html>
