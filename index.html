@@ -89,11 +89,11 @@
         </article>
 
         <article class="pt-3">
-          <h3 class="mb-1.5 font-serif text-xl font-semibold leading-tight text-ink"><a class="no-underline text-inherit hover:text-accent hover:underline" href="#feature-own-relay">Identities</a></h3>
+          <h3 class="mb-1.5 font-serif text-xl font-semibold leading-tight text-ink"><a class="no-underline text-inherit hover:text-accent hover:underline" href="#identities">Identities</a></h3>
           <p class="mb-2 grow text-sm text-muted">
             Each individual owns and holds their own keypair identity. These identities are easily created and managed in most clients, but the users are ultimately responsible for keeping their own identities secure. 
           </p>
-          <a class="text-sm font-medium text-accent-deep after:content-['_↓'] after:text-faint hover:text-accent decoration-1 underline-offset-3" href="#feature-own-relay">More About Identities</a>
+          <a class="text-sm font-medium text-accent-deep after:content-['_↓'] after:text-faint hover:text-accent decoration-1 underline-offset-3" href="#identities">More About Identities</a>
         </article>
       </div>
     </div>
@@ -189,42 +189,46 @@
     </div>
   </section>
 
-  <!-- ================= feature: run your own relay ================= -->
-  <section class="py-8 max-md:py-6" id="feature-own-relay">
+  <!-- ================= feature: identities ================= -->
+  <section class="py-8 max-md:py-6" id="identities">
     <div class="mx-auto max-w-4xl px-6">
-      <h2 class="mb-3 font-serif text-2xl font-semibold leading-tight text-ink md:text-3xl">Run your own relay</h2>
+      <h2 class="mb-3 font-serif text-2xl font-semibold leading-tight text-ink md:text-3xl">More About Identities</h2>
       <p class="m-0 max-w-prose text-muted">
-        A community that wants to own its home can run the relay it lives on — on a VPS, a home server, even a
-        laptop — anywhere a small service can run.
+        Each individual creates their own unique identity to manage their posts and profiles. These identities are simply a cryptographic keypair, with the public keys identiying the profiles
+        and the private key used to sign posts and control the profiles. This ID method allows individuals to partipate in all communities, edgless to rigid, so long as they are a member or otherwise allowed. 
+        As members explore your community, they can start following others, joining other communities, and trying out an array of tools and clients from across the wider Nostr network.
       </p>
 
       <div class="mt-4 grid gap-x-6 gap-y-4 min-[720px]:grid-cols-2 min-[720px]:items-start">
         <div class="pt-2 text-sm">
-          <h3 class="mb-1 font-serif text-lg font-semibold leading-tight text-ink">Relays are dumb pipes</h3>
+          <h3 class="mb-1 font-serif text-lg font-semibold leading-tight text-ink">How are identities secured?</h3>
           <p class="m-0 text-muted">
-            A relay stores and forwards signed events; it doesn't own your identity or your graph. If a relay
-            disappears, you and your community move to another — your members, follows, and history come along.
+            Each individual is tasked with keeping their own identitiy safe, freeing the community leader of any resposibility to secure personal information. Various tools exist to help
+            your members manage their identities. You can suggest a variety of tools, with varying levels of complexity, based on your group's needs and capabilities. To simplify further, 
+            some customizable clients, like Hallway, enable your members to generate an identity with their existting Google account and take full control of it later, as they learn.
           </p>
         </div>
         <div class="pt-2 text-sm">
-          <h3 class="mb-1 font-serif text-lg font-semibold leading-tight text-ink">Ownership, not isolation</h3>
+          <h3 class="mb-1 font-serif text-lg font-semibold leading-tight text-ink">What if they lose access?</h3>
           <p class="m-0 text-muted">
-            Running your own relay gives your group a home it controls without cutting it off. Members still
-            browse the wider nostr network; outside readers still reach your community.
+            It is very important that individuals keep a backup copy of their private key, either digitally or as hard copy. A lost or compromised profile is not recoverable. Google login makes catastrophic loss a lot less likely.
+            It is best practice, though, to encourage your members to generate a Nostr idemtity through normal means first, as a test key, before choosing to establish a more permanent identity.
+            Since the individual is in control of their own profiles, they can generate as many as they want with no personal identifiable information needed. In the event that a member losses access to their private key,
+            social reputation among the community can help them to re-establish their connections among their peers.
           </p>
         </div>
         <div class="pt-2 text-sm">
-          <h3 class="mb-1 font-serif text-lg font-semibold leading-tight text-ink">Small is fine</h3>
+          <h3 class="mb-1 font-serif text-lg font-semibold leading-tight text-ink">How do we manage our profiles?</h3>
           <p class="m-0 text-muted">
-            Relay software is tiny. A $4 VPS, a Raspberry&nbsp;Pi in a closet, an always-on laptop — all plenty
-            for a community of hundreds. And several members can run mirrors, so no single machine matters.
+            Nearly every client and app has built-in features for managing profile pictures, bios, and other pertinent information. Once that data is established, it will be available in any application that they use.
+            The identity sort of acts as a file, with the public key being the name of the file and all other profile information stored inside, just as the name proFILE suggests.
           </p>
         </div>
         <div class="pt-3 text-sm">
-          <h3 class="mb-1 font-serif text-lg font-semibold leading-tight text-ink">Try it before you commit</h3>
+          <h3 class="mb-1 font-serif text-lg font-semibold leading-tight text-ink">How is this better than accounts?</h3>
           <p class="m-0 text-muted">
-            You can point a client at any public relay and start participating today, then move your community
-            to your own relay later, when you're ready.
+            Neither the community host, the individual, nor a third party needs access to any member's personal identifiable information, and none of these entitiies never need to be bothered with inconvenient and frequent 
+            password changes ever again.
           </p>
         </div>
       </div>
