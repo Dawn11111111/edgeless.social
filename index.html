@@ -245,21 +245,24 @@
     <strong>Email:</strong> Send inquiry emails and scheduling requests using the form below.
   </p>
 
-  <form action="https://api.web3forms.com/submit" method="POST">
-    <input type="hidden" name="access_key" value="56f405fc-5c34-4744-be1e-d396afa7ad27">
-    <input type="hidden" name="subject" value="Edgeless">
-    <input type="checkbox" name="botcheck" style="display: none;">
+  <form class="mt-4 grid max-w-lg gap-4" action="https://api.web3forms.com/submit" method="POST">
+  <input type="hidden" name="access_key" value="56f405fc-5c34-4744-be1e-d396afa7ad27">
+  <input type="hidden" name="subject" value="Edgeless">
+  <input type="checkbox" name="botcheck" class="hidden">
 
-    <label>Your email
-      <input type="email" name="email" required>
-    </label>
+  <label class="grid gap-1 text-sm text-muted">Your email
+    <input type="email" name="email" required
+      class="rounded border border-line bg-white px-3 py-2 text-base text-ink placeholder:text-faint focus:border-accent-deep focus:outline-none focus:ring-2 focus:ring-accent-deep/30">
+  </label>
 
-    <label>Message
-      <textarea name="message" required></textarea>
-    </label>
+  <label class="grid gap-1 text-sm text-muted">Message
+    <textarea name="message" rows="5" required
+      class="rounded border border-line bg-white px-3 py-2 text-base text-ink placeholder:text-faint focus:border-accent-deep focus:outline-none focus:ring-2 focus:ring-accent-deep/30"></textarea>
+  </label>
 
-    <button type="submit">Send</button>
-  </form>
+  <button type="submit"
+    class="justify-self-start rounded bg-accent-deep px-5 py-2 text-base text-white transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Send</button>
+</form>
 </div>
         <p class="mb-1.5">
           <strong>Calendar:</strong> Coming soon
