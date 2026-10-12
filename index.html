@@ -241,9 +241,26 @@
       </p>
 
       <div class="mt-4">
-        <p class="mb-1.5">
-          <strong>Email:</strong> <a class="text-accent-deep hover:text-accent decoration-1 underline-offset-3" href="mailto:you@example.com">you@example.com</a> — Send inquiry emails and scheduling requests with a subject of "Edgeless".
-        </p>
+  <p class="mb-1.5">
+    <strong>Email:</strong> Send inquiry emails and scheduling requests using the form below.
+  </p>
+
+  <form action="https://api.web3forms.com/submit" method="POST">
+    <input type="hidden" name="access_key" value="56f405fc-5c34-4744-be1e-d396afa7ad27">
+    <input type="hidden" name="subject" value="Edgeless">
+    <input type="checkbox" name="botcheck" style="display: none;">
+
+    <label>Your email
+      <input type="email" name="email" required>
+    </label>
+
+    <label>Message
+      <textarea name="message" required></textarea>
+    </label>
+
+    <button type="submit">Send</button>
+  </form>
+</div>
         <p class="mb-1.5">
           <strong>Calendar:</strong> Coming soon
         </p>
