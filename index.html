@@ -267,10 +267,14 @@
         <p class="mb-1.5">
           <strong>Calendar:</strong> Coming soon
         </p>
-        <p class="mb-1.5">
-          <strong>On Nostr:</strong> DM(NIP-17) <code class="rounded bg-accent/8 px-1 py-px font-mono text-xs">npub18sufer6dgm9gzvt8gw37x08dk8gxr8u80rh8f4rjv4m4u73wlalsygnz5q</code> or search
-          <code class="rounded bg-accent/8 px-1 py-px font-mono text-xs">spatianostra@spatia-arcana.com</code> — feel free to mention or randomly reply with any questions.
-        </p>
+        <div class="mb-1.5">
+  <p class="mb-1.5"><strong>On Nostr:</strong></p>
+  <nostr-profile
+    user="npub18sufer6dgm9gzvt8gw37x08dk8gxr8u80rh8f4rjv4m4u73wlalsygnz5q"
+    display="card"
+    href="https://njump.me/{id}">
+  </nostr-profile>
+</div>
       </div>
     </div>
   </section>
@@ -361,5 +365,6 @@
         });
     })();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@konemono/nostr-web-components@0.3.1/dist/nostr-web-components.iife.js"></script>
 </body>
 </html>
