@@ -22,8 +22,31 @@
     }
     ::selection { background: rgb(179 84 30 / .18); }
   </style>
+
+  <!-- ADDED (start): pale watercolor parallax background -->
+  <style>
+    .pw-layer { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+    .pw-wash {
+      background: url("assets/bg-watercolor-pale.webp") repeat-y center top / max(100%, 900px) auto;
+      mix-blend-mode: multiply;
+    }
+    .pw-e {
+      background: url("assets/e-watermark-pale.webp") no-repeat 78% 50% / min(95vmin, 900px) auto;
+      will-change: transform;
+    }
+    @media (max-width: 700px) {
+      .pw-e { background-position: 50% 45%; background-size: min(120vw, 700px) auto; }
+    }
+    /* lets the white edges of the logo image blend into the wash */
+    .image-section img { mix-blend-mode: multiply; }
+  </style>
+  <!-- ADDED (end) -->
 </head>
 <body class="m-0 bg-bg font-serif text-base leading-normal text-ink antialiased">
+  <!-- ADDED (start): parallax background layers -->
+  <div class="pw-layer pw-wash" aria-hidden="true"></div>
+  <div class="pw-layer pw-e" aria-hidden="true"></div>
+  <!-- ADDED (end) -->
   <!-- ================= header ================= -->
   <header class="sticky top-0 z-10 border-b border-line bg-bg">
     <div class="mx-auto flex max-w-4xl flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-6 py-2.5">
@@ -367,5 +390,31 @@
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@konemono/nostr-web-components@0.3.1/dist/nostr-web-components.iife.js"></script>
+
+  <!-- ADDED (start): parallax movement -->
+  <script>
+    (function () {
+      var wash = document.querySelector('.pw-wash');
+      var mark = document.querySelector('.pw-e');
+      if (!wash || !mark) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var WASH_SPEED = 0.5;  // 0 = fixed, 1 = moves with the page
+      var E_TRAVEL = 260;    // pixels the e drifts from the top to the bottom of the page
+      var ticking = false;
+      function update() {
+        var y = window.scrollY || window.pageYOffset;
+        var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var p = Math.min(1, Math.max(0, y / max));
+        wash.style.backgroundPosition = 'center ' + (-y * WASH_SPEED) + 'px';
+        mark.style.transform = 'translate3d(0,' + ((0.5 - p) * E_TRAVEL) + 'px,0)';
+        ticking = false;
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      update();
+    })();
+  </script>
+  <!-- ADDED (end) -->
 </body>
 </html>
