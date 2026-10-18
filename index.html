@@ -21,6 +21,10 @@
       --font-mono: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     }
     ::selection { background: rgb(0 128 128 / .18); }
+    
+    html { font-size: 100%; }
+    @media (min-width: 768px) { html { font-size: 112.5%; } }
+    
   </style>
 
   <!-- ADDED (start): pale watercolor parallax background -->
@@ -66,8 +70,7 @@
       <h1 class="mb-4 font-serif text-4xl font-semibold leading-tight text-ink md:text-5xl">Edgeless - Define Your Space.</h1>
        <p class="mb-4 text-lg text-muted">
         Edgeless is not another social platform. It is a new method of building and participating in online social communities owned and controlled by the people who care 
-        about them the most. Gone is the need to limit our personal interactions to appease the whims of corporate giants. Gone is the need to stifle our creativity in 
-        exchange for algorithmic acceptance. 
+        about them the most. 
         </p>
       
        <p class="mb-4 text-lg text-muted">
@@ -76,9 +79,18 @@
         varying degrees of openness. They can be fully open to the public, strictly closed, or anywhere in between. 
        </p>
       
-        <p class="m-0 text-lg text-muted">
+        <p class="mb-4 text-lg text-muted">
         What’s more, the individuals do not need separate accounts to access each of these places. One profile, with many perspectives, can move between multiple 
-        apps and communities to build their own personalized experiences. With edgeless communities, the possibilities are endless.
+        apps and communities to build their own personalized experiences.
+         </p>
+
+       <p class="mb-4 text-lg text-muted">
+        Gone is the need to limit our personal interactions to appease the whims of corporate giants. Gone is the need to stifle our creativity in exchange for algorithmic acceptance.
+        Going edgeless means WE define our spaces to be how WE want them.
+         </p>
+
+        <p class="m-0 text-lg text-muted">
+        With edgeless communities, the possibilities are endless.
          </p>
 
       <ul class="mt-5 list-none p-0">
@@ -133,14 +145,14 @@
         <article class="pt-3">
           <h3 class="mb-1.5 font-serif text-xl font-semibold leading-tight text-ink"><a class="no-underline text-inherit hover:text-accent hover:underline" href="#what-relays">Independent</a></h3>
           <p class="mb-2 grow text-sm text-muted">
-           Edgeless communities leverage lightweight Nostr relay servers that <em>anyone</em> can run and a selection of interoperable apps to create custom groups that aren't owned or controlled by any social media conglomerate.
+           Edgeless communities leverage lightweight nostr relay servers that <em>anyone</em> can run and a selection of interoperable apps to create custom groups that aren't owned or controlled by any social media conglomerate.
           </p>
         </article>
 
         <article class="pt-3">
           <h3 class="mb-1.5 font-serif text-xl font-semibold leading-tight text-ink"><a class="no-underline text-inherit hover:text-accent hover:underline" href="#what-clients">Fun and Engaging</a></h3>
           <p class="mb-2 grow text-sm text-muted">
-             You and your group members can create and share blog posts, books, photos and videos, chat over text notes or voice messages, and so much more. Interoperable Nostr apps open a wide (and often new)
+             You and your group members can create and share blog posts, books, photos and videos, chat over text notes or voice messages, and so much more. An entire ecosystem of interoperable apps open a wide (and often new)
             variety of content types and ways of interacting that are both fun and fascinating. Productivity tools make co-working engaging and productive again.
           </p>
         </article>
@@ -148,7 +160,8 @@
         <article class="pt-3">
           <h3 class="mb-1.5 font-serif text-xl font-semibold leading-tight text-ink"><a class="no-underline text-inherit hover:text-accent hover:underline" href="#identities">Community Focused</a></h3>
           <p class="mb-2 grow text-sm text-muted">
-            Edgeless communities get rid of all the noise, distraction, and constant advertising that plague traditional social media, allowing everyone to put their attention where it matters: their relationships 
+            Edgeless communities get rid of ALL the noise, distraction, clickbait, and constant advertising that plague traditional social media, allowing everyone to put their attention where it matters: their relationships. In edgeless
+            communities, any algorithmic views are a simple, transparent choice. The default views are the return of the beloved timeline, so community members can see what is happening with their peers WHEN it is actually happening.
           </p>
         </article>
       </div>
@@ -240,12 +253,12 @@
       <p class="mb-4 max-w-prose text-muted">
         Edgeless.social is an educational initiative that's here to help you get your edgeless community off the ground. We offer free, remote demos of live communities, a comprehensive list of
         the available apps and relay servers, and guidance on choosing what pieces can bring your idea to life. All demonstrations and basic setup instructions are free of charge.
-        We will help you understand the basics of Nostr, how it can benefit your group, and provide tips to start and keep your community running smooth. Additional personalized tutorial sessions are available at an hourly rate,
+        We will help you understand the basics, explain how going edgeless can benefit your group, and provide tips to start and keep your community running smooth. Additional personalized tutorial sessions are available at an hourly rate,
         always discussed before any commitment. (Limited free tutorial sessions are available, as time allows, though these hours fill up fast!) 
       </p>
       
         <p class="m-0 max-w-prose text-muted">Edgeless.social works directly with a coalition of open source software developers who are committed to putting our online social spaces back in our control. If you notice something is 
-          missing, need specialized software for your community, or have an idea regarding edgeless communities, contact us and maybe we can help you create solutions through futher development. 
+          missing, need specialized software for your community, or have an idea regarding edgeless communities, contact us and maybe we can help you create solutions through further development. 
       </p>
 
       <div class="mt-4 grid gap-x-6 gap-y-4 min-[720px]:grid-cols-2 min-[720px]:items-start">
@@ -265,7 +278,7 @@
         <div class="pt-2 text-sm">
           <h3 class="mb-1 font-serif text-lg font-semibold leading-tight text-ink">Nostr Study Group</h3>
           <p class="m-0 text-muted">
-            Edgeless.social can help you understand the ins and outs of the Nostr protocol with weekly open discussions around relays, apps, identities, or any other questions you may have.
+            Edgeless.social can help you understand the ins and outs of the nostr protocol with weekly open discussions around relays, apps, identities, or any other questions you may have about the wider netwrok.
             These sessions are held remotely and free to attend for anyone, every Tuesday at 1pm UTC. If you are needing extra guidance, want to learn more about Nostr, or want to meet some new friends and mentors, then this is the place for you. Send us an email, or a direct message over Nostr, and we will provide further meeting details.
           </p>
         </div>
