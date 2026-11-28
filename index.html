@@ -60,6 +60,7 @@
         <a class="no-underline text-muted hover:text-accent hover:underline" href="#start">Get Started</a>
         <a class="no-underline text-muted hover:text-accent hover:underline" href="#contact">Contact</a>
         <a class="no-underline text-muted hover:text-accent hover:underline" href="#FAQ">FAQ</a>
+        <a class="no-underline text-muted hover:text-accent hover:underline" href="#support">Support Us</a> 
       </nav>
     </div>
   </header>
@@ -246,7 +247,7 @@
     </div>
   </section>
 
-  <!-- ================= about us ================= -->
+  <!-- ================= getting started ================= -->
   <section class="py-8 max-md:py-6" id="start">
     <div class="mx-auto max-w-4xl px-6">
       <h2 class="mb-3 font-serif text-2xl font-semibold leading-tight text-ink md:text-3xl">How do I get started?</h2>
@@ -384,6 +385,24 @@
       </ul>
     </div>
   </section>
+
+    </section>
+
+  <!-- support -->
+  <section class="py-8 max-md:py-6" id="support">
+    <div class="mx-auto max-w-4xl px-6">
+      <h2 class="mb-3 font-serif text-2xl font-semibold leading-tight text-ink md:text-3xl">Support Us</h2>
+      <p class="m-0 max-w-prose text-muted">Edgeless.social conducts community outreach and creates educational materials that are free to the public, alogside of our consulting services. If you would like to support our mission to bring independent, digital spaces to the world, please consider buying merchandise or making a donation. </p>
+
+      <ul class="mt-4 list-disc space-y-1.5 pl-5 text-sm text-muted marker:text-faint">
+        <li><a class="text-accent-deep hover:text-accent decoration-1 underline-offset-3" href="https://edgeless.printify.me/">Buy Edgeless Merchandise </a> </li>
+        <li><a class="text-accent-deep hover:text-accent decoration-1 underline-offset-3" href="https://donate.stripe.com/7sYdRa9MLfGv23faz4enS01">Donate to Edgeless </a> </li> 
+        <li><a class="text-accent-deep hover:text-accent decoration-1 underline-offset-3" href="bitcoin:bc1qhf3j05npn7lrknupx9t7khssa9c9weqzlp2v4w">Donate in Bitcoin </a> </li> 
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= about us ========== -->
       
   <!-- =============== image ========== -->
   <section class="image-section">
@@ -420,7 +439,7 @@
           }
         });
       }, { rootMargin: '-40% 0px -55% 0px' });
-      ['info', 'about', 'contact', 'FAQ']
+      ['info', 'start', 'contact', 'FAQ', 'donate']
         .forEach(function (id) {
           var el = document.getElementById(id);
           if (el) obs.observe(el);
